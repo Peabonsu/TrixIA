@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TrixIA — Prototipo</title>
+<style>
+  :root{
+    --card:#ffffffd9;
+    --accent:#2f80ed;
+    --btn:#ffd166;
+    --btn-hover:#ffb703;
+    --muted:#475569;
+  }
+  *{box-sizing:border-box;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;}
+  html,body{height:100%;margin:0;}
+  body{
+    background: url("https://i.postimg.cc/wBBy2ppT/fondo-V2.png") center/cover no-repeat fixed;
+    display:flex;align-items:center;justify-content:center;padding:18px;
+  }
+  .app{
+    width:100%;max-width:980px;background:var(--card);border-radius:18px;padding:22px;
+    box-shadow:0 12px 36px rgba(2,6,23,0.18);min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
+  }
+  .logo{width:300px;height:auto;margin:40px 0 6px 0;}
+  h1{font-size:28px;margin:0 0 10px 0;color:#063859;text-align:center;}
+  .input-name{padding:12px 14px;border-radius:12px;border:1px solid rgba(0,0,0,0.08);font-size:18px;width:300px;text-align:center;}
+  .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:12px;}
+  .big-btn{background:var(--btn);border:none;padding:14px 22px;border-radius:14px;font-size:18px;cursor:pointer;min-width:140px;box-shadow:0 8px 18px rgba(47,128,237,0.08);}
+  .big-btn:hover{background:var(--btn-hover)}
+  .screen{width:100%;display:none;flex-direction:column;align-items:center;justify-content:center;}
+  .active{display:flex;}
+  .instr{font-size:20px;font-weight:700;color:#08306b;margin-bottom:10px;text-align:center;}
+  .question{font-size:18px;color:#0b2545;margin:10px 0;min-height:70px;text-align:center;padding:0 12px;white-space:pre-wrap;}
+  .course-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:820px;margin-top:12px;}
+  .course-card{border-radius:14px;padding:24px;font-size:46px;font-weight:800;color:#08306b;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:140px;box-shadow:0 6px 18px rgba(2,6,23,0.06);}
+  .comp-grid{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:10px;width:100%}
+  .comp-card{background:linear-gradient(180deg,#fff,#fbfdff);border-radius:12px;padding:12px 18px;border:1px solid rgba(10,20,40,0.04);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:200px;min-height:150px}
+  .icon{width:120px;height:auto;margin-bottom:8px;}
+  #opciones{display:flex;flex-direction:column;gap:12px;margin-top:10px;width:100%;max-width:720px;align-items:center;}
+  .option-btn{background:#fff;border:1px solid rgba(3,27,77,0.06);padding:14px;border-radius:12px;font-size:18px;cursor:pointer;width:90%;text-align:center;}
+  .option-btn.selected{outline:3px solid rgba(47,128,237,0.18)}
+  #feedbackPopup{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.55);z-index:60}
+  #feedbackPopup .card{background:#fff;border-radius:16px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 20px 60px rgba(2,6,23,0.45)}
+  #feedbackPopup img{width:220px;height:auto}
+  .nav-fixed{position:fixed;top:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;z-index:70}
+  .nav-fixed .big-btn{min-width:100px;padding:10px 16px;}
+  .info-btn{position:absolute; top:12px; right:12px; border:none; background:transparent; font-size:20px; cursor:pointer;
+    width:40px;height:40px;border-radius:20px; display:flex;align-items:center;justify-content:center;color:var(--accent);}
+  .info-btn:hover{background:rgba(47,128,237,0.06);}
+  .small{font-size:13px;color:var(--muted)}
+  .exercise-image img{max-width:260px;border-radius:12px;margin:8px 0}
+  ul{list-style:none;padding:0;max-width:820px;width:100%}
+  li.hist{background:#ffffffcc;padding:10px;border-radius:10px;margin:6px 0;border:1px solid rgba(0,0,0,0.04)}
+</style>
+</head>
+<body>
+  <main class="app" role="application" aria-label="TrixIA">
+
+    <!-- START SCREEN -->
+    <section id="screen-start" class="screen active">
+      <button style="position:absolute;top:14px;left:16px;" class="big-btn" onclick="showRanking()">Ver ranking</button>
+      <button class="info-btn" title="Información para las familias" onclick="toggleFamilies()">ℹ️</button>
+
+      <img src="https://i.postimg.cc/NFmdpTct/img-logo.png" alt="TrixIA logo" class="logo">
+      <h1>¿Cómo te llamas?</h1>
+      <input id="inputName" class="input-name" type="text" placeholder="Tu nombre"/>
+      <div class="row">
+        <button class="big-btn" onclick="start()">Empezar</button>
+      </div>
+      <p class="small" style="margin-top:12px">© Susana Peña — TrixIA</p>
+    </section>
+
+    <!-- COURSE SCREEN -->
+    <section id="screen-course" class="screen" aria-live="polite">
+      <div class="instr">Elige tu curso escolar</div>
+      <div class="course-grid" id="courseGrid"></div>
+    </section>
+
+    <!-- COMPETENCE SCREEN -->
+    <section id="screen-competence" class="screen" aria-live="polite">
+      <div class="instr">Elige la competencia</div>
+      <div class="comp-grid">
+        <div class="comp-card" onclick="selectCompetence('communication')">
+          <img src="https://i.postimg.cc/52BCW7rc/comunicacio-n-lingu-i-stica.png" alt="Comunicación" class="icon">
+          <strong>Comunicación lingüística</strong>
+        </div>
+        <div class="comp-card" onclick="selectCompetence('math')">
+          <img src="https://i.postimg.cc/8zQ63QtB/competencia-matema-tica-STEM.png" alt="Matemáticas" class="icon">
+          <strong>Competencia matemática</strong>
+        </div>
+        <div class="comp-card" onclick="selectCompetence('plurilingual')">
+          <img src="https://i.postimg.cc/6QBGWVs8/competencia-plurilingu-e.png" alt="Plurilingüe" class="icon">
+          <strong>Competencia plurilingüe</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXERCISE SCREEN -->
+    <section id="screen-exercise" class="screen" aria-live="polite">
+      <div class="instr" id="instrText"></div>
+      <div class="question" id="questionText"></div>
+      <div id="exerciseImage" class="exercise-image"></div>
+      <div id="opciones"></div>
+      <input id="freeInput" type="text" placeholder="Escribe tu respuesta aquí" style="padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);font-size:16px;margin-top:10px;display:none;width:85%;max-width:520px"/>
+      <div style="margin-top:14px;">
+        <button class="big-btn" onclick="checkAnswer()">Comprobar</button>
+        <button class="big-btn" onclick="nextExercise()">Siguiente</button>
+        <button class="big-btn" onclick="endSession()">Terminar partida</button>
+      </div>
+      <p style="margin-top:12px">Trixis: <strong id="scoreTotal">0</strong>  —  En esta partida: <strong id="scoreSession">0</strong></p>
+    </section>
+
+    <!-- RANKING SCREEN -->
+    <section id="screen-ranking" class="screen" aria-live="polite">
+      <h2>🏆 Ranking de alumnos</h2>
+      <ul id="rankingList"></ul>
+    </section>
+
+    <!-- FAMILIES MODAL (click to open via info-button) -->
+    <div id="familiesModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);align-items:center;justify-content:center;z-index:80">
+      <div style="background:#fff;padding:20px;border-radius:16px;max-width:700px">
+        <h3>Información para las familias</h3>
+        <p style="line-height:1.5;color:#08306b">
+          TrixIA es un software educativo de refuerzo diseñado para alumnado de primaria.  
+          Su finalidad es ayudar a mejorar tres competencias clave: <strong>comunicación lingüística</strong>, <strong>matemática y STEM</strong> e <strong>inglés básico</strong>.
+          <br><br>
+          El alumnado juega de forma autónoma; cada acierto suma Trixis (no se resta por fallos). Al finalizar una partida, los Trixis acumulados en la partida se suman al total del alumno y aparecen en el ranking.
+          <br><br>
+          Este recurso complementa la labor docente; está pensado para practicar en casa o en ratos libres del colegio.
+        </p>
+        <div style="text-align:right;margin-top:10px">
+          <button class="big-btn" onclick="toggleFamilies()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- POPUP FEEDBACK -->
+    <div id="feedbackPopup" style="display:none">
+      <div class="card">
+        <img id="feedbackImg" src="img/correcto.png" alt="feedback">
+        <div id="feedbackMsg" style="font-size:20px;font-weight:700;color:#08306b;margin-top:6px"></div>
+      </div>
+    </div>
+
+    <!-- NAV FIXED (top, shown outside start) -->
+    <div class="nav-fixed" id="navGlobal" style="display:none">
+      <button class="big-btn" onclick="goBack()">⬅ Atrás</button>
+      <button class="big-btn" onclick="goHome()">🏠 Inicio</button>
+    </div>
+
+  </main>
+
+<script>
+/* ---------- Estado ---------- */
+let audioCtx = null;
+const state = {
+  name: null,
+  course: null,
+  competence: null,
+  totalTrixis: 0,        // guardado en ranking
+  sessionTrixis: 0,      // acumulado en la partida actual
+  currentExercise: null,
+  lastSelectedIndex: null
+};
+
+/* ---------- Banco de ejercicios (1 actividad por curso y competencia) ---------- */
+const bank = {
+  communication: {
+    1: { q: "¿Qué animal es este?", choices: ["Perro","Gato","Pájaro"], answer: 0, image: "https://i.postimg.cc/ydSSb49S/perro.png", text: "" },
+    2: { text: "María va a la playa con su familia. Construye un castillo de arena. Luego nada en el mar.", q: "¿Qué construyó María?", choices: ["Un barco","Un castillo de arena","Un parque"], answer: 1 },
+    3: { text: "Ordena las palabras para formar la frase: 'el / juega / niño / parque / en el'", q: "Frase correcta:", choices: ["El niño juega en el parque.","El juega parque en el niño.","En el parque el juega niño."], answer: 0 },
+    4: { text: "María escribió una carta a su amiga y le contó sus vacaciones.", q: "¿Qué escribió María?", choices: ["Un poema","Una carta","Un libro"], answer: 1 },
+    5: { text: "Los alumnos prepararon un mural sobre los planetas y explicaron sus características.", q: "¿Sobre qué era el mural?", choices: ["Los planetas","Los animales","Las plantas"], answer: 0 },
+    6: { text: "Lucía miraba las nubes grises y cogió su paraguas antes de salir de casa.", q: "¿Qué pensaba Lucía que iba a pasar?", choices: ["Llover","Hacer calor","Nevar"], answer: 0 }
+  },
+  math: {
+    1: { q: "¿Cuántas manzanas hay en total?", choices: ["3","5","7"], answer: 1, image: "https://i.postimg.cc/3N5DMSCf/manzanas.png" },
+    2: { q: "Completa la serie: 2, 4, 6, __, 10", choices: ["7","8","9"], answer: 1 },
+    3: { q: "Hay 3 cajas con 5 lápices cada una. ¿Cuántos lápices hay en total?", choices: ["8","10","15"], answer: 2 },
+    4: { q: "24 caramelos repartidos entre 6 niños. ¿Cuántos recibe cada uno?", choices: ["3","4","5"], answer: 1 }, // CORREGIDO -> 4
+    5: { q: "Una bombilla LED dura 20h y otra incandescente 5h. ¿Cuántas horas dura más la LED?", choices: ["10","15","20"], answer: 1 },
+    6: { q: "Tienes 3/4 de una tarta y comes 1/4. ¿Cuánto queda?", choices: ["1/2","1/3","2/4"], answer: 0 }
+  },
+  plurilingual: {
+    1: { q: "How do you say 'pelota' in English?", choices: ["Ball","Book","Car"], answer: 0, image: "https://i.postimg.cc/Zn8vJ8wb/pelota.png" },
+    2: { q: "What color is the sun?", choices: ["Blue","Yellow","Green"], answer: 1, image: "https://i.postimg.cc/SQCML4kB/sol.png" },
+    3: { q: "Complete: 'I ____ a ball.'", choices: ["am","have","play"], answer: 1 },
+    4: { q: "Which word means 'ventana'?", choices: ["Window","Table","Bed"], answer: 0, image: "https://i.postimg.cc/Ss0SSRRD/ventana.png" },
+    5: { q: "Choose the correct option: 'She ____ my friend.'", choices: ["are","is","am"], answer: 1 },
+    6: { q: "Mark is reading a book in the park. ¿Dónde está Mark?", choices: ["En el colegio","En el parque","En casa"], answer: 1 }
+  }
+};
+
+/* ---------- Utilidades audio ---------- */
+function initAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ audioCtx = null; }
+  }
+}
+function playStartSound(){
+  if(!audioCtx) return;
+  const freqs = [392.00, 523.25, 659.25, 783.99];
+  freqs.forEach((f,i)=>{
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f, audioCtx.currentTime + i*0.09);
+    g.gain.setValueAtTime(0.001, audioCtx.currentTime + i*0.09);
+    g.gain.exponentialRampToValueAtTime(0.28, audioCtx.currentTime + i*0.09 + 0.02);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime + i*0.09);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i*0.09 + 0.32);
+    o.stop(audioCtx.currentTime + i*0.09 + 0.35);
+  });
+}
+function playSuccess(){
+  if(!audioCtx) return;
+  const base = 523.25;
+  const chord = [base, base*1.25, base*1.5];
+  chord.forEach((f,i)=>{
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(f, audioCtx.currentTime + i*0.01);
+    g.gain.setValueAtTime(0.001, audioCtx.currentTime + i*0.01);
+    g.gain.exponentialRampToValueAtTime(0.26, audioCtx.currentTime + i*0.01 + 0.02);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime + i*0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i*0.01 + 0.45);
+    o.stop(audioCtx.currentTime + i*0.01 + 0.5);
+  });
+}
+function playError(){
+  if(!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'square';
+  o.frequency.setValueAtTime(220, audioCtx.currentTime);
+  g.gain.setValueAtTime(0.28, audioCtx.currentTime);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(audioCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(90, audioCtx.currentTime + 0.28);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+  o.stop(audioCtx.currentTime + 0.36);
+}
+
+/* ---------- UI: cursos ---------- */
+const pastelColors=["#fce4ec","#f3e5f5","#e8f5ff","#e3f2fd","#fff3e0","#e8f5e9"];
+function buildCourses(){
+  const g=document.getElementById('courseGrid'); g.innerHTML='';
+  for(let i=1;i<=6;i++){
+    const c=document.createElement('div');
+    c.className='course-card';
+    c.style.background=pastelColors[i-1];
+    c.textContent=i+"º";
+    c.onclick=()=>selectCourse(i);
+    g.appendChild(c);
+  }
+}
+buildCourses();
+
+/* ---------- Navegación ---------- */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('screen-'+id);
+  if(el) el.classList.add('active');
+  document.getElementById('navGlobal').style.display = (id==='start') ? 'none' : 'flex';
+}
+function goHome(){
+  state.course=null; state.competence=null; state.currentExercise=null; state.lastSelectedIndex=null; state.sessionTrixis=0;
+  updateScoreUI();
+  showScreen('start');
+}
+function goBack(){
+  if(document.getElementById('screen-exercise').classList.contains('active')) showScreen('competence');
+  else if(document.getElementById('screen-competence').classList.contains('active')) showScreen('course');
+  else if(document.getElementById('screen-course').classList.contains('active')) showScreen('start');
+  else showScreen('start');
+}
+
+/* ---------- Start: leer nombre + cargar ranking del alumno ---------- */
+function start(){
+  const name = document.getElementById('inputName').value.trim();
+  if(!name){ alert('Escribe tu nombre para empezar'); return; }
+  // init audio
+  initAudio();
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  playStartSound();
+
+  state.name = name;
+  // load ranking and set totalTrixis if exists
+  const rank = JSON.parse(localStorage.getItem('trixia_ranking') || '[]');
+  const rec = rank.find(r=>r.name === name);
+  state.totalTrixis = rec ? rec.score : 0;
+  state.sessionTrixis = 0;
+  updateScoreUI();
+  showScreen('course');
+}
+
+/* ---------- Selecciones ---------- */
+function selectCourse(n){ state.course = n; showScreen('competence'); }
+function selectCompetence(c){ state.competence = c; prepareExercise(); }
+
+/* ---------- Preparar ejercicio (trae la actividad para curso y competencia) ---------- */
+function prepareExercise(){
+  state.lastSelectedIndex = null;
+  let ex = null;
+  if(!state.competence || !state.course){ alert('Selecciona curso y competencia'); return; }
+  ex = (bank[state.competence] && bank[state.competence][state.course]) ? JSON.parse(JSON.stringify(bank[state.competence][state.course])) : null;
+  state.currentExercise = ex;
+  renderExercise(ex);
+}
+
+/* ---------- Render ejercicio ---------- */
+function renderExercise(ex){
+  document.getElementById('opciones').innerHTML = '';
+  document.getElementById('exerciseImage').innerHTML = '';
+  const instr = document.getElementById('instrText');
+  const q = document.getElementById('questionText');
+  const inp = document.getElementById('freeInput');
+  inp.style.display = 'none';
+
+  if(!ex){
+    instr.textContent = 'No hay ejercicio.';
+    q.textContent = '';
+    showScreen('exercise');
+    return;
+  }
+
+  instr.textContent = 'Lee y responde:';
+  // show text (if provided) and question
+  if(ex.text){
+    q.innerHTML = '<strong>' + ex.text + '</strong>' + (ex.q ? ('\n\n' + ex.q) : '');
+  } else {
+    q.textContent = ex.q || ex.prompt || '';
+  }
+
+  // imagen si existe
+  if(ex.image){
+    const im = document.createElement('img');
+    im.src = ex.image;
+    im.alt = 'imagen';
+    im.style.maxWidth = '260px';
+    document.getElementById('exerciseImage').appendChild(im);
+  }
+
+  // opciones (MCQ) o input numérico
+  if(ex.choices && Array.isArray(ex.choices)){
+    ex.choices.forEach((opt,i)=>{
+      const b = document.createElement('button');
+      b.className = 'option-btn';
+      b.textContent = opt;
+      b.onclick = ()=> selectOption(b,i);
+      document.getElementById('opciones').appendChild(b);
+    });
+  } else if(ex.type === 'number' || ex.prompt){
+    // show numeric input
+    inp.style.display = 'block';
+    inp.value = '';
+  }
+
+  state.lastSelectedIndex = null;
+  showScreen('exercise');
+  updateScoreUI();
+}
+
+/* ---------- seleccionar opción ---------- */
+function selectOption(btn,i){
+  document.querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.lastSelectedIndex = i;
+}
+
+/* ---------- comprobar respuesta ---------- */
+function checkAnswer(){
+  const ex = state.currentExercise;
+  if(!ex){ alert('No hay ejercicio.'); return; }
+
+  // MCQ
+  if(ex.choices && Array.isArray(ex.choices)){
+    if(state.lastSelectedIndex === null){ alert('Selecciona una opción.'); return; }
+    const ok = (state.lastSelectedIndex === ex.answer);
+    if(ok){
+      state.sessionTrixis += 10; // 10 Trixis por acierto en la partida
+      playSuccess();
+    } else {
+      playError();
+    }
+    showPopup(ok);
+    // desmarcar selección
+    document.querySelectorAll('.option-btn').forEach(b=>b.classList.remove('selected'));
+    state.lastSelectedIndex = null;
+    updateScoreUI();
+    return;
+  }
+
+  // número (si se utiliza)
+  if(ex.type === 'number' || ex.prompt){
+    const raw = document.getElementById('freeInput').value.trim();
+    if(raw === ''){ alert('Escribe un número.'); return; }
+    const val = parseFloat(raw.replace(',','.'));
+    if(isNaN(val)){ alert('Número no válido'); return; }
+    const ok = Math.abs(val - ex.answer) < 0.01;
+    if(ok){ state.sessionTrixis += 10; playSuccess(); } else playError();
+    showPopup(ok);
+    updateScoreUI();
+    return;
+  }
+}
+
+/* ---------- siguiente ejercicio (aquí mantenemos una sola actividad por curso, se vuelve a preparar la misma o podrías variar) ---------- */
+function nextExercise(){
+  prepareExercise();
+}
+
+/* ---------- Terminar partida: sumar sessionTrixis al total y actualizar ranking ---------- */
+function endSession(){
+  // sumar session a total
+  const gained = state.sessionTrixis || 0;
+  state.totalTrixis = (state.totalTrixis || 0) + gained;
+
+  // actualizar ranking en localStorage
+  let rank = JSON.parse(localStorage.getItem('trixia_ranking') || '[]');
+  const found = rank.find(r=>r.name === state.name);
+  if(found){ found.score = state.totalTrixis; }
+  else { rank.push({ name: state.name, score: state.totalTrixis }); }
+  localStorage.setItem('trixia_ranking', JSON.stringify(rank));
+
+  // mostrar resumen final con modal (feedbackPopup)
+  const p = document.getElementById('feedbackPopup');
+  document.getElementById('feedbackImg').src = 'https://i.postimg.cc/wx2SjMbF/puntuacio-n-1.png';
+  document.getElementById('feedbackMsg').textContent = `Has ganado ${gained} Trixis en esta partida. Total: ${state.totalTrixis} Trixis.`;
+  p.style.display = 'flex';
+  playSuccess();
+  setTimeout(()=>{ p.style.display = 'none'; }, 2000);
+
+  // reset partida
+  state.sessionTrixis = 0;
+  updateScoreUI();
+  // volver a la pantalla de competencias (opcional)
+  showScreen('competence');
+}
+
+/* ---------- Ranking ---------- */
+function showRanking(){
+  const arr = JSON.parse(localStorage.getItem('trixia_ranking') || '[]');
+  const ul = document.getElementById('rankingList');
+  ul.innerHTML = '';
+  if(arr.length === 0){
+    const li = document.createElement('li'); li.className = 'hist'; li.textContent = 'No hay registros.'; ul.appendChild(li);
+  } else {
+    arr.sort((a,b)=>b.score - a.score);
+    arr.forEach((e,i)=>{
+      const li = document.createElement('li'); li.className = 'hist';
+      li.textContent = `${i+1}. ${e.name} — ${e.score} Trixis`;
+      ul.appendChild(li);
+    });
+  }
+  showScreen('ranking');
+}
+
+/* ---------- Popup feedback ---------- */
+function showPopup(ok){
+  const p = document.getElementById('feedbackPopup');
+  document.getElementById('feedbackImg').src = ok ? 'https://i.postimg.cc/zBBbWJG5/feedback-Positivo.png' : 'https://i.postimg.cc/WbJZXb61/feedback-Negativo.png';
+  document.getElementById('feedbackMsg').textContent = ok ? '¡Correcto!' : 'Inténtalo otra vez';
+  p.style.display = 'flex';
+  if(ok) playSuccess(); else playError();
+  setTimeout(()=>{ p.style.display = 'none'; }, 1200);
+}
+
+/* ---------- UI: familias modal ---------- */
+function toggleFamilies(){
+  const m = document.getElementById('familiesModal');
+  m.style.display = (m.style.display === 'flex') ? 'none' : 'flex';
+}
+
+/* ---------- score UI ---------- */
+function updateScoreUI(){
+  document.getElementById('scoreTotal').textContent = state.totalTrixis || 0;
+  document.getElementById('scoreSession').textContent = state.sessionTrixis || 0;
+}
+
+/* ---------- init ---------- */
+updateScoreUI();
+showScreen('start');
+</script>
+</body>
+</html>
